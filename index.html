@@ -1,0 +1,559 @@
+<!doctype html>
+<html lang="bn">
+<head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>MRJEANS - পাইকারি ডেনিম প্যান্ট প্রস্তুতকারক</title>
+    
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+
+    <link rel="icon" type="image/png" href="https://i.postimg.cc/3JHb4B7Y/Untitled-design-(3).png">
+    <link rel="apple-touch-icon" href="https://i.postimg.cc/3JHb4B7Y/Untitled-design-(3).png">
+
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/8.10.1/firebase-database.js"></script>
+
+    <style>
+        :root {
+            --bg: #f8fafc;
+            --card: #ffffff;
+            --accent: #0f172a; 
+            --primary: #2563eb; 
+            --text: #0f172a;
+            --muted: #64748b;
+            --whatsapp: #22c55e;
+            --facebook: #1877F2;
+            --call: #0284c7;
+            --danger: #ef4444;
+            --edit: #0ea5e9;
+        }
+        * { box-sizing: border-box; font-family: 'Inter', sans-serif; margin: 0; padding: 0; }
+        body { background: var(--bg); color: var(--text); -webkit-font-smoothing: antialiased; }
+        
+        header {
+            background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 100%);
+            color: #fff;
+            padding: 40px 20px;
+            text-align: center;
+            box-shadow: 0 4px 20px rgba(15, 23, 42, 0.15);
+            position: relative;
+            overflow: hidden;
+        }
+        header::before {
+            content: ''; position: absolute; top: -50%; left: -50%; width: 200%; height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.05) 0%, transparent 80%);
+            pointer-events: none;
+        }
+        
+        .logo-img { 
+            width: 110px; height: 110px; border-radius: 50%; object-fit: cover; margin-bottom: 15px; 
+            border: 4px solid rgba(255, 255, 255, 0.3); box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+        
+        header h1 { font-size: 38px; font-weight: 800; letter-spacing: 2px; text-shadow: 0 2px 4px rgba(0,0,0,0.3); }
+        .subtitle { 
+            background: rgba(255, 255, 255, 0.15); display: inline-block; padding: 6px 16px;
+            border-radius: 20px; color: #f8fafc; font-size: 14px; margin-top: 10px; font-weight: 600; 
+            backdrop-filter: blur(5px); box-shadow: inset 0 1px 0 rgba(255,255,255,0.2);
+        }
+
+        .wrap { max-width: 1200px; margin: 40px auto; padding: 0 20px; }
+        .grid-title { text-align: center; margin-bottom: 35px; color: var(--text); font-size: 28px; font-weight: 700; }
+        .grid-title::after { content: ''; display: block; width: 60px; height: 4px; background: var(--primary); margin: 10px auto 0 auto; border-radius: 2px; }
+        
+        .products-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr); 
+            gap: 15px; 
+        }
+        
+        @media (min-width: 768px) {
+            .products-grid {
+                grid-template-columns: repeat(auto-fill, minmax(270px, 1fr));
+                gap: 25px;
+            }
+        }
+        
+        .product-card {
+            background: var(--card);
+            border-radius: 12px; 
+            overflow: hidden;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.03);
+            border: 1px solid rgba(226, 232, 240, 0.8);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            transition: transform 0.3s cubic-bezier(0.4, 0, 0.2, 1), box-shadow 0.3s ease;
+        }
+        .product-card:hover {
+            transform: translateY(-6px);
+            box-shadow: 0 20px 30px rgba(15, 23, 42, 0.08);
+        }
+        
+        .img-container { 
+            width: 100%; 
+            height: 180px; 
+            overflow: hidden; 
+            position: relative; 
+            background: #f1f5f9; 
+        }
+        @media (min-width: 768px) {
+            .img-container { height: 320px; } 
+        }
+        
+        .product-card img { 
+            width: 100%; height: 100%; object-fit: cover; display: block;
+            transition: transform 0.5s ease;
+        }
+        .product-card:hover img { transform: scale(1.06); }
+        
+        .product-info { padding: 12px; text-align: center; display: flex; flex-direction: column; flex-grow: 1; justify-content: space-between; gap: 8px; }
+        .product-name { font-size: 15px; font-weight: 700; color: #1e293b; }
+        
+        @media (min-width: 768px) {
+            .product-info { padding: 20px; gap: 12px; }
+            .product-name { font-size: 19px; }
+        }
+        
+        .details-btn {
+            background: #f1f5f9;
+            color: var(--primary);
+            border: 1px solid rgba(37, 99, 235, 0.2);
+            padding: 6px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            width: 100%;
+        }
+        .details-btn:hover {
+            background: var(--primary);
+            color: #fff;
+        }
+        @media (min-width: 768px) {
+            .details-btn { font-size: 14px; padding: 8px 16px; border-radius: 8px; }
+        }
+
+        .admin-actions-card {
+            display: flex; gap: 5px; margin-top: 5px;
+        }
+        .delete-btn {
+            flex: 1; background: var(--danger); color: white; border: none; 
+            padding: 6px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer;
+        }
+        .edit-btn {
+            flex: 1; background: var(--edit); color: white; border: none; 
+            padding: 6px; border-radius: 6px; font-size: 12px; font-weight: bold; cursor: pointer;
+        }
+
+        .modal {
+            display: none; 
+            position: fixed;
+            z-index: 9999;
+            left: 0; top: 0;
+            width: 100%; height: 100%;
+            background-color: rgba(15, 23, 42, 0.6);
+            backdrop-filter: blur(4px);
+            align-items: center;
+            justify-content: center;
+            padding: 20px;
+        }
+        .modal-content {
+            background: #fff;
+            border-radius: 16px;
+            max-width: 500px;
+            width: 100%;
+            overflow: hidden;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+            position: relative;
+            animation: slideIn 0.3s ease;
+        }
+        @keyframes slideIn {
+            from { transform: translateY(20px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+        .modal-img {
+            width: 100%;
+            height: 250px;
+            object-fit: cover;
+        }
+        .modal-body { padding: 20px; }
+        .modal-title { font-size: 22px; font-weight: 800; color: #1e293b; margin-bottom: 10px; }
+        .modal-desc { font-size: 14px; color: #475569; line-height: 1.6; white-space: pre-line; margin-bottom: 20px; }
+        
+        .modal-actions { display: flex; gap: 10px; }
+        .modal-btn {
+            flex: 1;
+            padding: 12px;
+            border-radius: 8px;
+            text-decoration: none;
+            font-weight: 700;
+            font-size: 14px;
+            text-align: center;
+            cursor: pointer;
+            border: none;
+        }
+        .modal-btn-wa { background: var(--whatsapp); color: #fff; }
+        .modal-btn-close { background: #e2e8f0; color: #475569; }
+
+        .admin-section {
+            background: #fff; max-width: 650px; margin: 30px auto; padding: 25px;
+            border-radius: 16px; border: 2px dashed var(--primary); display: none;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.05);
+        }
+        .admin-section h3 { margin-bottom: 15px; color: var(--primary); font-size: 20px; text-align: center; }
+        .form-group { margin-bottom: 15px; text-align: left; }
+        .form-group label { display: block; margin-bottom: 5px; font-weight: 600; font-size: 14px; color: #334155; }
+        .form-group input, .form-group textarea {
+            width: 100%; padding: 11px; border: 1px solid #cbd5e1; border-radius: 8px; font-size: 14px; outline: none;
+        }
+        .form-group input:focus, .form-group textarea:focus { border-color: var(--primary); }
+        .form-group textarea { height: 110px; resize: none; }
+        
+        .submit-btn {
+            background: var(--primary); color: white; border: none; padding: 12px 20px;
+            border-radius: 8px; font-weight: bold; cursor: pointer; width: 100%; font-size: 15px;
+            transition: background 0.2s;
+        }
+        .submit-btn:disabled { background: #cbd5e1; cursor: not-allowed; }
+        .cancel-edit-btn {
+            background: #64748b; color: white; border: none; padding: 8px 12px; margin-top: 10px;
+            border-radius: 6px; font-weight: bold; cursor: pointer; width: 100%; font-size: 13px; display: none;
+        }
+
+        .contact-section {
+            background: #fff;
+            padding: 40px 20px;
+            text-align: center;
+            margin-top: 60px;
+            border-top: 1px solid #e2e8f0;
+            box-shadow: inset 0 4px 10px rgba(0,0,0,0.01);
+        }
+        .contact-section h3 { margin-bottom: 25px; font-size: 22px; font-weight: 700; color: #1e293b; }
+
+        .social-container { display: flex; justify-content: center; gap: 15px; flex-wrap: wrap; margin-bottom: 35px; }
+        .social-btn {
+            display: inline-flex; align-items: center; gap: 10px; padding: 14px 28px;
+            border-radius: 50px; color: #fff; text-decoration: none; font-weight: 700; font-size: 15px;
+            box-shadow: 0 4px 14px rgba(0,0,0,0.1); transition: all 0.2s ease;
+        }
+        .social-btn:hover { transform: translateY(-3px); box-shadow: 0 8px 20px rgba(0,0,0,0.15); }
+        .btn-wa { background: var(--whatsapp); box-shadow: 0 4px 14px rgba(34, 197, 94, 0.2); }
+        .btn-wa:hover { background: #16a34a; }
+        .btn-fb { background: var(--facebook); box-shadow: 0 4px 14px rgba(24, 119, 242, 0.2); }
+        .btn-fb:hover { background: #1464cc; }
+        .btn-call { background: var(--call); box-shadow: 0 4px 14px rgba(2, 132, 199, 0.2); }
+        .btn-call:hover { background: #0369a1; }
+        
+        .address-box {
+            background: #f8fafc;
+            border: 1px solid #e2e8f0;
+            padding: 15px;
+            border-radius: 12px;
+            max-width: 500px;
+            margin: 0 auto;
+            text-align: center;
+        }
+        .address-box h4 { font-size: 15px; color: #1e3a8a; margin-bottom: 4px; font-weight: 700; }
+        .address-box p { font-size: 14px; color: #475569; font-weight: 500; }
+
+        footer { text-align: center; padding: 25px 16px; background: #0f172a; color: #94a3b8; font-size: 14px; }
+        .secret-click { cursor: pointer; user-select: none; display: inline-block; }
+    </style>
+</head>
+<body>
+
+<header>
+    <img src="https://i.postimg.cc/3JHb4B7Y/Untitled-design-(3).png" alt="MRJEANS Logo" class="logo-img">
+    <h1>MR-JEANS</h1>
+    <div class="subtitle">📦 ১০০% ডেনিম প্যান্ট প্রস্তুতকারক ও পাইকারি বিক্রেতা 📦</div>
+</header>
+
+<main class="wrap">
+    <section id="adminPanel" class="admin-section">
+        <h3 id="formTitle">🔐 অ্যাডমিন প্যানেল (নতুন পণ্য যোগ করুন)</h3>
+        <div class="form-group">
+            <label id="imgLabel">১. মালের ছবির লিংক (URL) দিন:</label>
+            <input type="text" id="prodImgUrl" placeholder="উদা: https://i.postimg.cc/xxx/image.png">
+        </div>
+        <div class="form-group">
+            <label>২. মালের নাম (Title):</label>
+            <input type="text" id="prodTitle" placeholder="উদা: এক্সক্লুসিভ ব্লু ডেনিম">
+        </div>
+        <div class="form-group">
+            <label>৩. মালের বিবরণ (Description):</label>
+            <textarea id="prodDesc" placeholder="• ফেব্রিক: ডেনিম&#10;• সাইজ: ২৮-৩৬&#10;• পাইকারি রেট জানতে যোগাযোগ করুন"></textarea>
+        </div>
+        <button id="uploadBtn" class="submit-btn" onclick="saveProduct()">পণ্যটি ওয়েবসাইটে যোগ করুন</button>
+        <button id="cancelEditBtn" class="cancel-edit-btn" onclick="clearForm()">এডিট বাতিল করুন</button>
+    </section>
+
+    <h2 class="grid-title">আমাদের এক্সক্লুসিভ কালেকশন</h2>
+    <div id="products" class="products-grid"></div>
+</main>
+
+<div id="productModal" class="modal">
+    <div class="modal-content">
+        <img id="modalImg" class="modal-img" src="" alt="">
+        <div class="modal-body">
+            <h3 id="modalTitle" class="modal-title"></h3>
+            <p id="modalDesc" class="modal-desc"></p>
+            <div class="modal-actions">
+                <a href="https://wa.me/8801300031645" target="_blank" class="modal-btn modal-btn-wa">💬 হোয়াটসঅ্যাপে রেট জানুন</a>
+                <button onclick="closeModal()" class="modal-btn modal-btn-close">বন্ধ করুন</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<section class="contact-section">
+    <h3>সরাসরি কারখানা রেটে কিনতে নিচে যোগাযোগ করুন:</h3>
+    
+    <div class="social-container">
+        <a href="https://wa.me/8801300031645" target="_blank" class="social-btn btn-wa">💬 হোয়াটসঅ্যাপ</a>
+        <a href="https://www.facebook.com/mrjeansbd.bd/" target="_blank" class="social-btn btn-fb">👍 ফেসবুক পেজ</a>
+        <a href="tel:+8801300031645" class="social-btn btn-call">📞 সরাসরি কল করুন</a>
+    </div>
+
+    <div class="address-box">
+        <h4>🏢 অফিস ও ফ্যাক্টরি ঠিকানা:</h4>
+        <p>মধুমিতা রোড, টঙ্গি, গাজীপুর</p>
+    </div>
+</section>
+
+<footer>
+    <p class="secret-click" onclick="handleSecretClick()">© 2026 MRJEANS Wholesale. সর্বস্বত্ব সংরক্ষিত।</p>
+</footer>
+
+<script>
+// রিয়েল ইউএস ডাটাবেজ ইউআরএল ফিক্সড ফরম্যাট
+const firebaseConfig = {
+    apiKey: "AIzaSyAMToFE7POPayYXskT-ybu08r9B7Y8hfJ8",
+    authDomain: "mr-jeans.firebaseapp.com",
+    databaseURL: "https://mr-jeans-default-rtdb.firebaseio.com",
+    projectId: "mr-jeans",
+    storageBucket: "mr-jeans.firebasestorage.app",
+    messagingSenderId: "733478266375",
+    appId: "1:733478266375:web:9317420372a4ba69abeca2"
+};
+
+if (!firebase.apps.length) {
+    firebase.initializeApp(firebaseConfig);
+}
+const database = firebase.database();
+
+let MY_PRODUCTS = [
+  {
+    id: "default_1",
+    title: "প্রিমিয়াম জিন প্যান্ট",
+    img: "https://i.postimg.cc/mgfCjXkp/Gemini-Generated-Image-2zfhjy2zfhjy2zfh.png", 
+    desc: "• ফেব্রিক: এক্সপোর্ট কোয়ালিটি ডেনিম\n• সাইজ: ২৮, ৩০, ৩২, ৩৪, ৩৬\n• কালার: ৩টি আকর্ষণীয় কালার\n• ১০০% কালার ও ওয়াশ গ্যারান্টি। পাইকারি রেট জানতে হোয়াটসঅ্যাপে যোগাযোগ করুন।"
+  }
+];
+
+let databaseProducts = []; 
+let editId = null;          
+let isAdminMode = false;
+let clickCount = 0;
+let lastClickTime = 0;
+
+// ডেটাবেজ লিসেনার
+database.ref('products').on('value', (snapshot) => {
+    databaseProducts = [];
+    snapshot.forEach((childSnapshot) => {
+        databaseProducts.push({
+            id: childSnapshot.key,
+            ...childSnapshot.val()
+        });
+    });
+    renderAll();
+}, (error) => {
+    console.error("Firebase Read Error: ", error);
+});
+
+function handleSecretClick() {
+    const currentTime = new Date().getTime();
+    if (currentTime - lastClickTime > 2000) { clickCount = 0; }
+    clickCount++;
+    lastClickTime = currentTime;
+    
+    if (clickCount === 4) {
+        clickCount = 0; 
+        const password = prompt("🔐 সিক্রেট অ্যাডমিন পাসওয়ার্ড দিন:");
+        if (password === "1234") { 
+            isAdminMode = !isAdminMode;
+            document.getElementById('adminPanel').style.display = isAdminMode ? 'block' : 'none';
+            renderAll(); 
+            if (isAdminMode) {
+                alert("🔓 অ্যাডমিন প্যানেল চালু হয়েছে!");
+                window.scrollTo({ top: document.getElementById('adminPanel').offsetTop - 20, behavior: 'smooth' });
+            }
+        } else if (password !== null) { alert("❌ ভুল পাসওয়ার্ড!"); }
+    }
+}
+
+function renderAll() {
+    const container = document.getElementById('products');
+    container.innerHTML = '';
+    const allItems = [...databaseProducts, ...MY_PRODUCTS];
+    
+    allItems.forEach((p) => {
+        const card = document.createElement('div');
+        card.className = 'product-card';
+        
+        const cleanTitle = p.title ? p.title.replace(/'/g, "\\'").replace(/"/g, '\\"') : '';
+        const cleanImg = p.img ? p.img.trim() : '';
+
+        card.innerHTML = `
+            <div class="img-container">
+                <img src="${cleanImg}" alt="${cleanTitle}" loading="lazy" onerror="this.src='https://i.postimg.cc/3JHb4B7Y/Untitled-design-(3).png'">
+            </div>
+            <div class="product-info">
+                <div class="product-name">${p.title}</div>
+                <button class="details-btn id-view-${p.id}">🔍 বিস্তারিত দেখুন</button>
+                <div class="admin-actions-card id-admin-${p.id}" style="display: none">
+                    <button class="edit-btn id-edit-${p.id}">✏️ এডিট</button>
+                    <button class="delete-btn id-del-${p.id}">❌ ডিলিট</button>
+                </div>
+            </div>
+        `;
+        container.appendChild(card);
+
+        const viewBtn = card.querySelector(`.id-view-${p.id}`);
+        if(viewBtn) {
+            viewBtn.style.display = isAdminMode ? 'none' : 'block';
+            viewBtn.addEventListener('click', () => openModal(p.title, p.img, p.desc));
+        }
+
+        const adminBox = card.querySelector(`.id-admin-${p.id}`);
+        if(adminBox) { adminBox.style.display = isAdminMode ? 'flex' : 'none'; }
+
+        const editBtn = card.querySelector(`.id-edit-${p.id}`);
+        if(editBtn) { editBtn.addEventListener('click', () => startEdit(p.id, p.title, p.img, p.desc)); }
+
+        const delBtn = card.querySelector(`.id-del-${p.id}`);
+        if(delBtn) { delBtn.addEventListener('click', () => deleteProduct(p.id)); }
+    });
+}
+
+function startEdit(id, title, img, desc) {
+    editId = id;
+    document.getElementById('formTitle').innerText = "✏️ পণ্য এডিট করুন";
+    document.getElementById('imgLabel').innerText = "১. মালের ছবির লিংক (URL) পরিবর্তন করুন:";
+    document.getElementById('prodImgUrl').value = img;
+    document.getElementById('prodTitle').value = title;
+    document.getElementById('prodDesc').value = desc;
+    document.getElementById('uploadBtn').innerText = "পণ্যটি আপডেট করুন";
+    document.getElementById('cancelEditBtn').style.display = "block";
+    window.scrollTo({ top: document.getElementById('adminPanel').offsetTop - 20, behavior: 'smooth' });
+}
+
+function clearForm() {
+    editId = null;
+    document.getElementById('formTitle').innerText = "🔐 অ্যাডমিন প্যানেল (নতুন পণ্য যোগ করুন)";
+    document.getElementById('imgLabel').innerText = "১. মালের ছবির লিংক (URL) দিন:";
+    document.getElementById('prodTitle').value = '';
+    document.getElementById('prodDesc').value = '';
+    document.getElementById('prodImgUrl').value = '';
+    document.getElementById('uploadBtn').innerText = "পণ্যটি ওয়েবসাইটে যোগ করুন";
+    document.getElementById('cancelEditBtn').style.display = "none";
+    document.getElementById('uploadBtn').disabled = false;
+}
+
+function saveProduct() {
+    const titleInput = document.getElementById('prodTitle');
+    const descInput = document.getElementById('prodDesc');
+    const imgUrlInput = document.getElementById('prodImgUrl');
+    const uploadBtn = document.getElementById('uploadBtn');
+
+    let inputUrl = imgUrlInput.value ? imgUrlInput.value.trim() : '';
+    const titleData = titleInput.value ? titleInput.value.trim() : '';
+    const descData = descInput.value ? descInput.value.trim() : '';
+
+    if (!titleData || !descData || !inputUrl) {
+        alert("⚠️ সব ঘর পূরণ করুন!");
+        return;
+    }
+
+    if (inputUrl.includes('<img') && inputUrl.includes('src=')) {
+        const match = inputUrl.match(/src=["']([^"']+)["']/);
+        if (match && match) { inputUrl = match.trim(); }
+    }
+
+    uploadBtn.disabled = true;
+    uploadBtn.innerText = "সেভ হচ্ছে...";
+
+    executeSave(titleData, inputUrl, descData);
+}
+
+function executeSave(title, imageUrl, desc) {
+    const productData = { title: title, img: imageUrl, desc: desc };
+    const uploadBtn = document.getElementById('uploadBtn');
+
+    if (editId) {
+        if (editId.startsWith("default_")) {
+            const idx = MY_PRODUCTS.findIndex(p => p.id === editId);
+            if (idx !== -1) MY_PRODUCTS[idx] = { id: editId, ...productData };
+            alert("🎉 লোকাল আপডেট সফল!");
+            clearForm();
+            renderAll();
+        } else {
+            database.ref('products/' + editId).set(productData)
+            .then(() => {
+                alert("🎉 ডাটাবেজ আপডেট সফল!");
+                clearForm();
+            }).catch(err => {
+                alert("❌ সেভ ব্যর্থ! এরর: " + err.message);
+                uploadBtn.disabled = false;
+                document.getElementById('uploadBtn').innerText = "পণ্যটি আপডেট করুন";
+            });
+        }
+    } else {
+        database.ref('products').push(productData)
+        .then(() => {
+            alert("🎉 নতুন পণ্য ডাটাবেজে যুক্ত হয়েছে!");
+            clearForm();
+        }).catch(err => {
+            alert("❌ সেভ ব্যর্থ! এরর: " + err.message);
+            uploadBtn.disabled = false;
+            document.getElementById('uploadBtn').innerText = "পণ্যটি ওয়েবসাইটে যোগ করুন";
+        });
+    }
+}
+
+function deleteProduct(id) {
+    if (confirm("পণ্যটি মুছে ফেলবেন?")) {
+        if (id.startsWith("default_")) {
+            MY_PRODUCTS = MY_PRODUCTS.filter(p => p.id !== id);
+            alert("🗑️ মুছে ফেলা হয়েছে!");
+            renderAll();
+        } else {
+            database.ref('products/' + id).remove()
+            .then(() => { alert("🗑️ ডাটাবেজ থেকে ডিলিট সফল!"); })
+            .catch(err => { alert("মুছতে ব্যর্থ: " + err.message); });
+        }
+    }
+}
+
+function openModal(title, img, desc) {
+    document.getElementById('modalImg').src = img;
+    document.getElementById('modalTitle').innerText = title;
+    document.getElementById('modalDesc').innerText = desc;
+    document.getElementById('productModal').style.display = 'flex';
+}
+
+function closeModal() { document.getElementById('productModal').style.display = 'none'; }
+
+window.onclick = function(event) {
+    const modal = document.getElementById('productModal');
+    if (event.target == modal) { modal.style.display = 'none'; }
+}
+
+renderAll();
+</script>
+
+</body> 
+</html>
